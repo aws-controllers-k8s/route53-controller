@@ -84,7 +84,6 @@ resources:
           path: Status.ID
         is_required: true
         is_immutable: true
-      ID:
         is_primary_key: true
       MultiValueAnswer:
         from:

@@ -251,7 +251,8 @@ class TestRecordSet:
             except route53_client.exceptions.InvalidChangeBatch:
                 pass
 
-    def test_adopted_record_set_reaches_synced_state(self, route53_client, private_hosted_zone):
+    @pytest.mark.parametrize("adopt_resource", ["record_set_adopt", "record_set_adopt_fields"])
+    def test_adopted_record_set_reaches_synced_state(self, route53_client, private_hosted_zone, adopt_resource):
         """Test that adopting an existing RecordSet reaches ACK.ResourceSynced: True.
 
         This validates the fix for https://github.com/aws-controllers-k8s/community/issues/2861
@@ -293,7 +294,7 @@ class TestRecordSet:
             replacements["IP_ADDR"] = ip_address
 
             resource_data = load_eks_resource(
-                "record_set_adopt",
+                adopt_resource,
                 additional_replacements=replacements,
             )
 
