@@ -28,5 +28,5 @@ var (
 // time and are immutable for the life of the generated code.
 const (
 	ACKGenerateVersion   = "v0.69.0"
-	ACKGenerateBuildDate = "2026-12-10T21:47:15Z"
+	ACKGenerateBuildDate = "2026-12-11T20:03:51Z"
 )

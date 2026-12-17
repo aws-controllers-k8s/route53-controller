@@ -21,7 +21,6 @@ import (
 	ackv1alpha1 "github.com/aws-controllers-k8s/runtime/apis/core/v1alpha1"
 	ackerrors "github.com/aws-controllers-k8s/runtime/pkg/errors"
 	acktypes "github.com/aws-controllers-k8s/runtime/pkg/types"
-	"github.com/aws/aws-sdk-go-v2/aws"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	rtclient "sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -91,12 +90,7 @@ func (r *resource) SetIdentifiers(identifier *ackv1alpha1.AWSIdentifiers) error 
 	if identifier.NameOrID == "" {
 		return ackerrors.MissingNameIdentifier
 	}
-	r.ko.Status.ID = &identifier.NameOrID
-
-	f0, f0ok := identifier.AdditionalKeys["hostedZoneID"]
-	if f0ok {
-		r.ko.Spec.HostedZoneID = aws.String(f0)
-	}
+	r.ko.Spec.HostedZoneID = &identifier.NameOrID
 
 	f1, f1ok := identifier.AdditionalKeys["recordType"]
 	if f1ok {
@@ -112,16 +106,11 @@ func (r *resource) SetIdentifiers(identifier *ackv1alpha1.AWSIdentifiers) error 
 
 // PopulateResourceFromAnnotation populates the fields passed from adoption annotation
 func (r *resource) PopulateResourceFromAnnotation(fields map[string]string) error {
-	primaryKey, ok := fields["id"]
-	if !ok {
-		return ackerrors.NewTerminalError(fmt.Errorf("required field missing: id"))
-	}
-	r.ko.Status.ID = &primaryKey
-	f0, ok := fields["hostedZoneID"]
+	primaryKey, ok := fields["hostedZoneID"]
 	if !ok {
 		return ackerrors.NewTerminalError(fmt.Errorf("required field missing: hostedZoneID"))
 	}
-	r.ko.Spec.HostedZoneID = &f0
+	r.ko.Spec.HostedZoneID = &primaryKey
 
 	if f1, f1ok := fields["recordType"]; f1ok {
 		r.ko.Spec.RecordType = &f1
